@@ -1,0 +1,26 @@
+# Environment variables — NEVER commit this
+.env
+
+# ChromaDB local database
+backend/chroma_db/
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+.Python
+*.egg-info/
+dist/
+build/
+.venv/
+venv/
+env/
+
+# macOS
+.DS_Store
+.AppleDouble
+
+# IDE
+.vscode/
+.idea/
+*.swp
