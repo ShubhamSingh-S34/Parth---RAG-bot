@@ -23,11 +23,23 @@
 
     html, body {
       height: 100%;
-      background: var(--navy);
+      background: radial-gradient(ellipse at 40% 30%, #1a0f2e 0%, #0d0818 40%, #060610 100%);
       color: var(--text-main);
       font-family: 'Inter', sans-serif;
       overflow: hidden;
     }
+
+    /* ── Particle canvas ── */
+    #particles {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ── Everything above particles ── */
+    .layout { position: relative; z-index: 1; }
 
     /* ── Layout ── */
     .layout {
@@ -66,7 +78,6 @@
       margin-top: 1px;
     }
     .status-pill {
-      margin-left: auto;
       font-size: 10px;
       padding: 3px 10px;
       border-radius: 20px;
@@ -74,6 +85,45 @@
       border: 1px solid rgba(0, 200, 100, 0.2);
       color: #00C864;
       letter-spacing: 0.5px;
+    }
+
+    /* ── Peacock feather ── */
+    .peacock-feather { opacity: 0.55; flex-shrink: 0; }
+
+    /* ── Verse of the Day ── */
+    .votd {
+      flex-shrink: 0;
+      padding: 9px 20px;
+      background: linear-gradient(90deg, rgba(224,123,0,0.08) 0%, rgba(100,60,180,0.06) 100%);
+      border-bottom: 1px solid rgba(224,123,0,0.12);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      overflow: hidden;
+    }
+    .votd-label {
+      font-size: 8px;
+      font-weight: 700;
+      color: var(--saffron);
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .votd-text {
+      font-size: 11px;
+      color: #8888AA;
+      font-style: italic;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .votd-ref {
+      font-size: 10px;
+      color: rgba(224,123,0,0.6);
+      white-space: nowrap;
+      flex-shrink: 0;
+      margin-left: 6px;
     }
 
     /* ── Messages ── */
@@ -162,18 +212,43 @@
     /* Avatar */
     .bot-avatar {
       flex-shrink: 0;
-      width: 32px;
-      height: 32px;
+      width: 38px;
+      height: 38px;
       border-radius: 50%;
-      background: var(--saffron-dim);
-      border: 1px solid rgba(224,123,0,0.25);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 14px;
-      color: var(--saffron);
+      border: 2px solid rgba(224,123,0,0.5);
       margin-right: 10px;
       margin-top: 2px;
+      overflow: hidden;
+      background: #000;
+      box-shadow: 0 0 10px rgba(224,123,0,0.2);
+    }
+    .bot-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center top;
+    }
+
+    /* Typing glow */
+    .krishna-glow {
+      width: 90px;
+      height: 90px;
+      border-radius: 50%;
+      overflow: hidden;
+      border: 2px solid rgba(224,123,0,0.4);
+      animation: krishnaGlow 1.8s ease-in-out infinite;
+      background: #000;
+      flex-shrink: 0;
+    }
+    .krishna-glow img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center top;
+    }
+    @keyframes krishnaGlow {
+      0%, 100% { box-shadow: 0 0 10px rgba(224,123,0,0.3), 0 0 20px rgba(224,123,0,0.1); }
+      50%       { box-shadow: 0 0 20px rgba(224,123,0,0.7), 0 0 40px rgba(224,123,0,0.3); }
     }
 
     /* Bubbles */
@@ -196,6 +271,20 @@
       font-size: 14px;
       line-height: 1.8;
       color: var(--text-main);
+      position: relative;
+      overflow: hidden;
+    }
+    .bubble-bot::before {
+      content: "श्रीमद्भगवद्गीता";
+      position: absolute;
+      bottom: -4px;
+      right: 8px;
+      font-size: 28px;
+      color: rgba(224,123,0,0.055);
+      font-family: serif;
+      pointer-events: none;
+      white-space: nowrap;
+      letter-spacing: 2px;
     }
     .bot-label { display: none; }
     .bot-text { color: #C8C8E4; line-height: 1.85; }
@@ -358,10 +447,111 @@
       color: var(--text-dim);
       letter-spacing: 0.5px;
     }
+
+    /* ── Trivia Button ── */
+    .trivia-btn {
+      position: fixed;
+      bottom: 90px;
+      left: 20px;
+      background: linear-gradient(135deg, #1a0f2e, #120d24);
+      border: 1px solid rgba(224,123,0,0.35);
+      border-radius: 24px;
+      padding: 9px 16px;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      cursor: pointer;
+      z-index: 100;
+      transition: all 0.25s;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.4);
+    }
+    .trivia-btn:hover {
+      border-color: rgba(224,123,0,0.7);
+      box-shadow: 0 4px 24px rgba(224,123,0,0.2);
+      transform: translateY(-2px);
+    }
+    .trivia-btn span { font-size: 12px; color: #AAAAC8; font-family: 'Inter', sans-serif; }
+    .trivia-btn .t-icon { font-size: 16px; }
+
+    /* ── Trivia Popup ── */
+    .trivia-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.5);
+      z-index: 200;
+      display: flex;
+      align-items: flex-end;
+      justify-content: flex-start;
+      padding: 0 0 110px 20px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s;
+    }
+    .trivia-overlay.open {
+      opacity: 1;
+      pointer-events: all;
+    }
+    .trivia-card {
+      background: linear-gradient(135deg, #16102a, #0f0c1e);
+      border: 1px solid rgba(224,123,0,0.3);
+      border-radius: 20px;
+      padding: 20px;
+      max-width: 320px;
+      width: 100%;
+      transform: translateY(20px);
+      transition: transform 0.35s cubic-bezier(0.34,1.56,0.64,1);
+      box-shadow: 0 20px 60px rgba(0,0,0,0.6), 0 0 40px rgba(224,123,0,0.08);
+    }
+    .trivia-overlay.open .trivia-card { transform: translateY(0); }
+    .trivia-emoji { font-size: 32px; margin-bottom: 10px; display: block; }
+    .trivia-label {
+      font-size: 8px;
+      font-weight: 700;
+      color: var(--saffron);
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+    .trivia-fact {
+      font-size: 13px;
+      color: #C0C0DC;
+      line-height: 1.75;
+      margin-bottom: 16px;
+    }
+    .trivia-actions {
+      display: flex;
+      gap: 8px;
+    }
+    .trivia-next {
+      flex: 1;
+      padding: 9px;
+      border-radius: 12px;
+      background: var(--saffron-dim);
+      border: 1px solid rgba(224,123,0,0.25);
+      color: var(--saffron);
+      font-size: 12px;
+      font-family: 'Inter', sans-serif;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .trivia-next:hover { background: rgba(224,123,0,0.2); }
+    .trivia-close {
+      padding: 9px 14px;
+      border-radius: 12px;
+      background: transparent;
+      border: 1px solid var(--navy-border);
+      color: var(--text-muted);
+      font-size: 12px;
+      font-family: 'Inter', sans-serif;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .trivia-close:hover { border-color: #444; color: #fff; }
   </style>
 </head>
 <body>
 
+<canvas id="particles"></canvas>
 <div class="layout">
 
   <!-- ── Header ── -->
@@ -371,7 +561,33 @@
       <div class="header-title">DharmaBot</div>
       <div class="header-subtitle">Wisdom of the Bhagavad Gita</div>
     </div>
-    <div class="status-pill">● Online</div>
+    <div class="status-pill" style="margin-left:auto;">● Online</div>
+    <!-- Peacock Feather -->
+    <svg class="peacock-feather" width="28" height="52" viewBox="0 0 28 52" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <!-- Stem -->
+      <path d="M14 50 Q13 30 14 4" stroke="#4A8C5C" stroke-width="1.2" stroke-linecap="round"/>
+      <!-- Barbs left -->
+      <path d="M14 38 Q8 34 5 30" stroke="#4A8C5C" stroke-width="0.7" stroke-linecap="round" opacity="0.7"/>
+      <path d="M14 32 Q7 27 4 22" stroke="#4A8C5C" stroke-width="0.7" stroke-linecap="round" opacity="0.7"/>
+      <path d="M14 26 Q8 20 6 15" stroke="#2E6B9E" stroke-width="0.7" stroke-linecap="round" opacity="0.7"/>
+      <path d="M14 20 Q9 14 9 9" stroke="#2E6B9E" stroke-width="0.7" stroke-linecap="round" opacity="0.6"/>
+      <!-- Barbs right -->
+      <path d="M14 38 Q20 34 23 30" stroke="#4A8C5C" stroke-width="0.7" stroke-linecap="round" opacity="0.7"/>
+      <path d="M14 32 Q21 27 24 22" stroke="#4A8C5C" stroke-width="0.7" stroke-linecap="round" opacity="0.7"/>
+      <path d="M14 26 Q20 20 22 15" stroke="#2E6B9E" stroke-width="0.7" stroke-linecap="round" opacity="0.7"/>
+      <path d="M14 20 Q19 14 19 9" stroke="#2E6B9E" stroke-width="0.7" stroke-linecap="round" opacity="0.6"/>
+      <!-- Eye oval -->
+      <ellipse cx="14" cy="7" rx="5" ry="6.5" fill="none" stroke="#1A5276" stroke-width="1" opacity="0.8"/>
+      <ellipse cx="14" cy="7" rx="3" ry="4" fill="#1A5276" opacity="0.5"/>
+      <ellipse cx="14" cy="7" rx="1.5" ry="2" fill="#E07B00" opacity="0.7"/>
+    </svg>
+  </div>
+
+  <!-- ── Verse of the Day ── -->
+  <div class="votd" id="votd" style="display:none;">
+    <span class="votd-label">✦ Today's Verse</span>
+    <span class="votd-text" id="votdText"></span>
+    <span class="votd-ref" id="votdRef"></span>
   </div>
 
   <!-- ── Messages ── -->
@@ -426,6 +642,19 @@
   let history = [];
   let busy = false;
 
+  // ── Verse of the Day ──────────────────────────────────────────────────
+  async function loadVerseOfDay() {
+    try {
+      const res = await fetch(`${API}/verse-of-day`);
+      const data = await res.json();
+      const short = data.text.length > 100 ? data.text.slice(0, 100) + '…' : data.text;
+      document.getElementById('votdText').textContent = `"${short}"`;
+      document.getElementById('votdRef').textContent = `— ${data.ref}`;
+      document.getElementById('votd').style.display = 'flex';
+    } catch(e) {}
+  }
+  loadVerseOfDay();
+
   // ── Helpers ───────────────────────────────────────────────────────────
 
   function esc(t) {
@@ -435,15 +664,25 @@
   }
 
   function fmt(text) {
-    // Highlight verse refs like (Gita 2:47) or Gita 3:19
     let out = esc(text)
       .replace(/\n\n+/g, '</p><p class="bot-text" style="margin-top:10px">')
       .replace(/\n/g, '<br/>')
-      .replace(/\(Gita\s+(\d+):(\d+)\)/g,
-        '<span class="gita-ref">(Gita $1:$2)</span>')
-      .replace(/Gita\s+(\d+):(\d+)/g,
-        '<span class="gita-ref">Gita $1:$2</span>');
+      .replace(/\(Gita\s+(\d+):(\d+)\)/g, '<span class="gita-ref">(Gita $1:$2)</span>')
+      .replace(/Gita\s+(\d+):(\d+)/g, '<span class="gita-ref">Gita $1:$2</span>');
     return `<p class="bot-text">${out}</p>`;
+  }
+
+  function animateText(container) {
+    // Simple smooth fade-in on the whole bubble — no HTML splitting
+    const bubble = container.querySelector('.bubble-bot');
+    if (!bubble) return;
+    bubble.style.opacity = '0';
+    bubble.style.transform = 'translateY(8px)';
+    bubble.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      bubble.style.opacity = '1';
+      bubble.style.transform = 'translateY(0)';
+    }));
   }
 
   function scrollBottom() {
@@ -483,13 +722,13 @@
     row.className = 'msg-row bot';
     row.id = 'typing';
     row.innerHTML = `
-      <div class="bot-avatar">ॐ</div>
-      <div class="bubble-bot">
+      <div style="display:flex;flex-direction:column;align-items:center;gap:6px;margin-right:12px;">
+        <div class="krishna-glow"><img src="/static/krishna.png" alt="Krishna" /></div>
+        <span style="font-size:9px;color:var(--text-muted);letter-spacing:0.5px;">reflecting...</span>
+      </div>
+      <div class="bubble-bot" style="align-self:center;">
         <div class="typing-bubble">
-          <span class="typing-label">DharmaBot is reflecting</span>
-          <span class="dot"></span>
-          <span class="dot"></span>
-          <span class="dot"></span>
+          <span class="dot"></span><span class="dot"></span><span class="dot"></span>
         </div>
       </div>`;
     document.getElementById('messages').appendChild(row);
@@ -529,12 +768,13 @@
     const row = document.createElement('div');
     row.className = 'msg-row bot';
     row.innerHTML = `
-      <div class="bot-avatar">ॐ</div>
+      <div class="bot-avatar"><img src="/static/krishna.png" alt="Krishna" /></div>
       <div class="bubble-bot">
         ${fmt(answer)}
         ${verseHTML}
       </div>`;
     document.getElementById('messages').appendChild(row);
+    animateText(row);
     scrollBottom();
   }
 
@@ -608,6 +848,114 @@
       document.getElementById('inputBox').focus();
     }
   }
+</script>
+
+<script>
+  // ── Gold Particle Background ──────────────────────────────────────────
+  const canvas = document.getElementById('particles');
+  const ctx = canvas.getContext('2d');
+  let W, H, particles = [];
+
+  function resize() {
+    W = canvas.width  = window.innerWidth;
+    H = canvas.height = window.innerHeight;
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  function mkParticle() {
+    return {
+      x:     Math.random() * W,
+      y:     H + Math.random() * 100,
+      r:     Math.random() * 1.6 + 0.4,
+      speed: Math.random() * 0.5 + 0.2,
+      drift: (Math.random() - 0.5) * 0.3,
+      alpha: Math.random() * 0.5 + 0.1,
+      flicker: Math.random() * Math.PI * 2,
+    };
+  }
+
+  // seed initial particles spread across the full height
+  for (let i = 0; i < 90; i++) {
+    const p = mkParticle();
+    p.y = Math.random() * H;
+    particles.push(p);
+  }
+
+  function tick() {
+    ctx.clearRect(0, 0, W, H);
+    particles.forEach((p, i) => {
+      p.y      -= p.speed;
+      p.x      += p.drift;
+      p.flicker += 0.04;
+      const a   = p.alpha * (0.7 + 0.3 * Math.sin(p.flicker));
+
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(224, 160, 30, ${a})`;
+      ctx.fill();
+
+      if (p.y < -10) particles[i] = mkParticle();
+    });
+    requestAnimationFrame(tick);
+  }
+  tick();
+</script>
+
+<!-- ── Krishna Trivia Button ── -->
+<button class="trivia-btn" onclick="openTrivia()" title="Fun Krishna Trivia">
+  <span class="t-icon">🦚</span>
+  <span>Krishna Trivia</span>
+</button>
+
+<!-- ── Trivia Popup ── -->
+<div class="trivia-overlay" id="triviaOverlay" onclick="overlayClick(event)">
+  <div class="trivia-card" id="triviaCard">
+    <div class="trivia-label">✨ Did you know?</div>
+    <span class="trivia-emoji" id="triviaEmoji">🙏</span>
+    <div class="trivia-fact" id="triviaFact">Loading...</div>
+    <div class="trivia-actions">
+      <button class="trivia-next" onclick="fetchTrivia()">🔀 Another one!</button>
+      <button class="trivia-close" onclick="closeTrivia()">Close</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  async function fetchTrivia() {
+    const fact  = document.getElementById('triviaFact');
+    const emoji = document.getElementById('triviaEmoji');
+    fact.style.opacity = '0';
+    try {
+      const res  = await fetch(`${API}/trivia`);
+      const data = await res.json();
+      emoji.textContent = data.emoji || '🙏';
+      fact.textContent  = data.fact  || '...';
+    } catch(e) {
+      emoji.textContent = '😅';
+      fact.textContent  = 'Could not reach the server. Make sure DharmaBot is running!';
+    }
+    fact.style.transition = 'opacity 0.4s';
+    fact.style.opacity = '1';
+  }
+
+  function openTrivia() {
+    const overlay = document.getElementById('triviaOverlay');
+    overlay.classList.add('open');
+    fetchTrivia();
+  }
+
+  function closeTrivia() {
+    document.getElementById('triviaOverlay').classList.remove('open');
+  }
+
+  function overlayClick(e) {
+    if (e.target === document.getElementById('triviaOverlay')) closeTrivia();
+  }
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') closeTrivia();
+  });
 </script>
 </body>
 </html>

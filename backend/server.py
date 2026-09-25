@@ -10,6 +10,7 @@ from pathlib import Path
 from fastapi import FastAPI, HTTPException
 from fastapi.responses import HTMLResponse
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 import chromadb
 from chromadb.utils import embedding_functions
@@ -23,7 +24,7 @@ load_dotenv()
 FRONTEND_PATH = Path(__file__).parent.parent / "frontend" / "index.html"
 CHROMA_PATH = Path(__file__).parent / "chroma_db"
 COLLECTION_NAME = "dharmabot_gita"
-MODEL = "llama-3.3-70b-versatile"  # free on Groq — fast + high quality
+MODEL = "openai/gpt-oss-20b"  # free on Groq — 1000 t/s, actively supported
 RETRIEVE_N = 5                      # verses retrieved per query
 
 # ── Embedded Gita Corpus (42 key verses across all 18 chapters) ────────────
@@ -125,6 +126,10 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+# Serve frontend assets (images, etc.)
+FRONTEND_DIR = Path(__file__).parent.parent / "frontend"
+app.mount("/static", StaticFiles(directory=str(FRONTEND_DIR)), name="static")
+
 # Sentence transformer embedding function (auto-downloads model on first run)
 print("🕉  Initializing embedding model (first run may take a minute)...")
 embedding_fn = embedding_functions.SentenceTransformerEmbeddingFunction(
@@ -166,6 +171,43 @@ class ChatRequest(BaseModel):
     history: list = []
 
 # ── Routes ─────────────────────────────────────────────────────────────────
+
+KRISHNA_TRIVIA = [
+    {"fact": "Krishna was born in a prison cell. His parents Devaki and Vasudeva were imprisoned by the demon king Kamsa, who feared a prophecy that their 8th child would destroy him.", "emoji": "⛓️"},
+    {"fact": "The Bhagavad Gita was spoken in roughly 45 minutes — on an active battlefield, with two armies frozen mid-war waiting for the conversation to end.", "emoji": "⏱️"},
+    {"fact": "Krishna's name in Sanskrit means 'the all-attractive one' or 'dark one' — referring to his deep blue-black skin, described as the colour of a monsoon rain cloud.", "emoji": "🌑"},
+    {"fact": "Krishna lifted the Govardhan hill with just his little finger and held it up for 7 continuous days to shelter his village from Indra's wrath.", "emoji": "🏔️"},
+    {"fact": "The city of Dwarka — Krishna's golden kingdom — is believed by archaeologists to be submerged off the coast of Gujarat, India. Underwater ruins have been found.", "emoji": "🌊"},
+    {"fact": "Krishna mastered 64 classical arts (Chausath Kalas) — including music, dance, archery, cooking, and even the art of making flower garlands.", "emoji": "🎨"},
+    {"fact": "In the Mahabharata war, Krishna vowed not to pick up any weapon himself. He served only as Arjuna's charioteer — yet his presence alone changed the entire war.", "emoji": "🐎"},
+    {"fact": "The Bhagavad Gita has exactly 700 verses across 18 chapters. The word 'Gita' simply means 'song' — making it literally 'The Song of God'.", "emoji": "📜"},
+    {"fact": "Krishna's flute is called 'Murali'. Ancient texts say when he played it, rivers stopped flowing, deer gathered to listen, and even trees leaned toward the sound.", "emoji": "🪈"},
+    {"fact": "The peacock feather in Krishna's crown is not random — the peacock is sacred because it dances in joy when rain arrives, symbolising pure delight in creation.", "emoji": "🦚"},
+    {"fact": "Krishna's Sudarshana Chakra — his spinning disc weapon — is described as having 108 serrated edges. The number 108 is sacred across all of Hinduism.", "emoji": "💫"},
+    {"fact": "Krishna is said to have simultaneously appeared in 16,108 forms on his wedding night — to be fully present with each of his queens at the exact same moment.", "emoji": "✨"},
+    {"fact": "The Kurukshetra war lasted exactly 18 days. The Bhagavad Gita has 18 chapters. The Mahabharata has 18 books. 18 is Krishna's most recurring sacred number.", "emoji": "🔢"},
+    {"fact": "Krishna was a cowherd (Govinda) before he was a king. He spent his childhood protecting cows — which is why the cow is so deeply sacred in Hindu culture.", "emoji": "🐄"},
+    {"fact": "At the moment of his birth, all the guards in the prison fell asleep, the chains fell off his father's wrists, and the prison doors opened on their own.", "emoji": "🔓"},
+]
+
+import random
+
+@app.get("/trivia")
+async def get_trivia():
+    """Returns a random Krishna trivia fact."""
+    return random.choice(KRISHNA_TRIVIA)
+
+@app.get("/verse-of-day")
+async def verse_of_day():
+    """Returns a daily verse — changes each day, consistent within the day."""
+    import datetime
+    day_index = datetime.date.today().timetuple().tm_yday % len(GITA_CORPUS)
+    chapter, verse, text, speaker = GITA_CORPUS[day_index]
+    return {
+        "ref":     f"Gita {chapter}:{verse}",
+        "text":    text,
+        "speaker": speaker,
+    }
 
 @app.get("/", response_class=HTMLResponse)
 async def serve_frontend():
